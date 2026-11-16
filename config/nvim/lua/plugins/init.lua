@@ -12,11 +12,6 @@ return {
     opts = {}, -- required, even if empty
   },
   {
-    -- issues with filetype detecting if not lazy loaded
-    "sheerun/vim-polyglot",
-    lazy = true,
-  },
-  {
     "linrongbin16/gitlinker.nvim",
     cmd = "GitLink",
     opts = {},
@@ -26,8 +21,7 @@ return {
     },
   },
   {
-    "echasnovski/mini.nvim",
-    version = "*",
+    "nvim-mini/mini.nvim",
     config = function()
       require("mini.align").setup()
     end,
@@ -52,7 +46,6 @@ return {
   },
   {
     "akinsho/bufferline.nvim",
-    version = "*",
     dependencies = "nvim-tree/nvim-web-devicons",
     opts = function(_, opts)
       opts.options = {

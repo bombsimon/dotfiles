@@ -3,7 +3,7 @@ return {
   event = "VeryLazy",
   dependencies = {
     -- TODO: Needed?
-    "echasnovski/mini.icons",
+    "nvim-mini/mini.icons",
   },
   opts = {
     plugins = {

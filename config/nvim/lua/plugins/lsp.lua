@@ -114,20 +114,26 @@ return {
   },
 
   {
-    "williamboman/mason.nvim",
+    "mason-org/mason.nvim",
     opts = {},
   },
   {
-    "williamboman/mason-lspconfig.nvim",
+    "mason-org/mason-lspconfig.nvim",
     dependencies = {
-      "williamboman/mason.nvim",
+      "mason-org/mason.nvim",
     },
-    opts = {},
+    opts = {
+      automatic_enable = {
+        -- Installed for none-ls formatting, running it as an LSP too would
+        -- format twice with its default settings
+        exclude = { "stylua" },
+      },
+    },
   },
   {
-    "jayp0521/mason-null-ls.nvim",
+    "jay-babu/mason-null-ls.nvim",
     dependencies = {
-      "williamboman/mason.nvim",
+      "mason-org/mason.nvim",
       "nvimtools/none-ls.nvim",
       "gbprod/none-ls-shellcheck.nvim",
     },

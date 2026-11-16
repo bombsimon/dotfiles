@@ -8,6 +8,7 @@ symlinks := "\
     config/mise/config.toml \
     config/starship.toml \
     config/nvim/init.lua \
+    config/nvim/lazy-lock.json \
     config/nvim/lua \
     config/nvim/package.json \
     config/nvim/snippets \
