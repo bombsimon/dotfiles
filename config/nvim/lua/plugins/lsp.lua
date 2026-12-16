@@ -10,24 +10,15 @@ return {
     "neovim/nvim-lspconfig",
     config = function()
       -- Local dev
-      -- vim.api.nvim_create_autocmd("FileType", {
-      --   pattern = "monkeyc",
-      --   callback = function(args)
-      --     vim.lsp.start({
-      --       name = "monkey-c-lsp",
-      --       cmd = { "~/git/monkey-c-rs/target/release/monkey-c-lsp" },
-      --       root_dir = vim.fs.root(args.buf, { "manifest.xml", ".git" }) or vim.fn.getcwd(),
-      --       -- A raw `vim.lsp.start` doesn't inherit the `vim.lsp.config("*")`
-      --       -- defaults, so wire the shared on_attach (format-on-save, keybinds)
-      --       -- and completion capabilities explicitly.
-      --       on_attach = on_attach,
-      --       capabilities = capabilities,
-      --     })
-      --   end,
-      -- })
+      vim.lsp.config("rafiki", {
+        cmd = { vim.fn.expand("~/git/monkey-c-rs/target/release/rafiki"), "server" },
+        filetypes = { "monkeyc" },
+        root_markers = { "rafiki.toml", "manifest.xml", ".git" },
+      })
 
       -- Non Mason LSP clients
       vim.lsp.enable("gleam")
+      vim.lsp.enable("rafiki")
       vim.lsp.enable("sourcekit")
 
       vim.lsp.config("*", {
@@ -182,11 +173,7 @@ return {
           null_ls.builtins.formatting.clang_format.with({
             filetypes = { "c", "cpp", "objc", "objcpp" },
           }),
-          null_ls.builtins.formatting.prettier.with({
-            name = "prettier_monkeyc",
-            extra_filetypes = { "monkeyc" },
-            extra_args = { "--plugin", monkeyc_plugin },
-          }),
+          null_ls.builtins.formatting.prettier.with({}),
           null_ls.builtins.formatting.sql_formatter,
           null_ls.builtins.formatting.phpcsfixer,
           null_ls.builtins.formatting.goimports,

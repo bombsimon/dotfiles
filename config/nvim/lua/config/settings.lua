@@ -90,7 +90,7 @@ vim.o.winborder = border
 
 vim.diagnostic.config({
   virtual_text = true,
-  underline = false,
+  underline = true,
   severity_sort = false, -- Less severity first, looks nicer for Rust
   signs = {
     text = {

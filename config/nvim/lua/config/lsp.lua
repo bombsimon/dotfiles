@@ -1,3 +1,33 @@
+-- `vim.lsp.buf.code_action` is always asynchronous, so fixes would land after the
+-- buffer was formatted and written.
+local function apply_fix_all(bufnr)
+  for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/codeAction" })) do
+    local params = {
+      textDocument = vim.lsp.util.make_text_document_params(bufnr),
+      range = {
+        start = { line = 0, character = 0 },
+        ["end"] = { line = vim.api.nvim_buf_line_count(bufnr), character = 0 },
+      },
+      context = { diagnostics = {}, only = { "source.fixAll" } },
+    }
+    local response = client:request_sync("textDocument/codeAction", params, 1000, bufnr)
+
+    for _, action in ipairs(response and response.result or {}) do
+      -- Not every server honours `only`
+      if vim.startswith(action.kind or "", "source.fixAll") then
+        if not action.edit and client:supports_method("codeAction/resolve", bufnr) then
+          local resolved = client:request_sync("codeAction/resolve", action, 1000, bufnr)
+          action = resolved and resolved.result or action
+        end
+
+        if action.edit then
+          vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
+        end
+      end
+    end
+  end
+end
+
 local function setup_autocmds(client, bufnr)
   local au_group = vim.api.nvim_create_augroup("lsp_stuff" .. bufnr, { clear = true })
 
@@ -6,14 +36,7 @@ local function setup_autocmds(client, bufnr)
       -- Specific for Rust and Monkey C we want to run the code actions too
       -- because features like sorting imports are part of the LSP code action
       -- and not formatter.
-      if next(vim.lsp.get_clients({ bufnr = args.buf, method = "textDocument/codeAction" })) then
-        vim.lsp.buf.code_action({
-          apply = true,
-          context = { only = { "source.fixAll" } },
-          async = false,
-        })
-      end
-
+      apply_fix_all(args.buf)
       vim.lsp.buf.format({}, 5000)
     end,
     buffer = bufnr,
