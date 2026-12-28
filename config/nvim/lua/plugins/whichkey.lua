@@ -34,6 +34,26 @@ return {
       vim.opt_local.foldenable = false
     end
 
+    local review_source = "filesystem"
+
+    -- Compares against where the branch left main, so commits that landed on main since don't show as changes.
+    local function review_branch(source)
+      local base = vim.fn.systemlist("git merge-base origin/main HEAD")[1]
+      if vim.v.shell_error ~= 0 then
+        vim.notify("No merge base with origin/main: " .. (base or ""), vim.log.levels.WARN)
+        return
+      end
+
+      review_source = source
+      require("gitsigns").change_base(base, true)
+      vim.cmd("Neotree " .. source .. " git_base=" .. base)
+    end
+
+    local function stop_review()
+      require("gitsigns").reset_base(true)
+      vim.cmd("Neotree " .. review_source .. " git_base=HEAD")
+    end
+
     local function pick_window()
       local window = require("window-picker").pick_window({
         filter_rules = {
@@ -117,6 +137,7 @@ return {
       },
 
       { "<leader>g", group = "Git" },
+      { "<leader>gM", stop_review, desc = "Back to uncommitted changes" },
       { "<leader>gR", "<cmd>lua require 'gitsigns'.reset_buffer()<cr>", desc = "Reset Buffer" },
       { "<leader>gb", "<cmd>Telescope git_branches<cr>", desc = "Checkout branch" },
       { "<leader>gc", "<cmd>Telescope git_commits<cr>", desc = "Checkout commit" },
@@ -124,6 +145,8 @@ return {
       { "<leader>gj", "<cmd>lua require 'gitsigns'.next_hunk()<cr>", desc = "Next Hunk" },
       { "<leader>gk", "<cmd>lua require 'gitsigns'.prev_hunk()<cr>", desc = "Prev Hunk" },
       { "<leader>gl", "<cmd>lua require 'gitsigns'.blame_line()<cr>", desc = "Blame" },
+      { "<leader>gm", function() review_branch("filesystem") end, desc = "Review branch against main" },
+      { "<leader>gn", function() review_branch("git_status") end, desc = "Review branch's changed files" },
       { "<leader>go", "<cmd>Telescope git_status<cr>", desc = "Open changed file" },
       { "<leader>gp", "<cmd>lua require 'gitsigns'.preview_hunk()<cr>", desc = "Preview Hunk" },
       { "<leader>gr", "<cmd>lua require 'gitsigns'.reset_hunk()<cr>", desc = "Reset Hunk" },
