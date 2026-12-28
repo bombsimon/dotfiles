@@ -11,7 +11,7 @@ return {
     config = function()
       -- Local dev
       vim.lsp.config("rafiki", {
-        cmd = { vim.fn.expand("~/git/monkey-c-rs/target/release/rafiki"), "server" },
+        cmd = { vim.fn.expand("~/git/rafiki/target/release/rafiki"), "server" },
         filetypes = { "monkeyc" },
         root_markers = { "rafiki.toml", "manifest.xml", ".git" },
       })
