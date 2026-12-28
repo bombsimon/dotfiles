@@ -37,6 +37,17 @@ return {
         },
       })
 
+      -- lspconfig defaults to analysing the full solution, which on a large solution keeps every
+      -- analyzer running over every file and grows the server past 15 GB
+      vim.lsp.config("roslyn_ls", {
+        settings = {
+          ["csharp|background_analysis"] = {
+            dotnet_analyzer_diagnostics_scope = "openFiles",
+            dotnet_compiler_diagnostics_scope = "openFiles",
+          },
+        },
+      })
+
       local runtime, workspace = {}, {}
 
       -- Custom setup for Playdate development
