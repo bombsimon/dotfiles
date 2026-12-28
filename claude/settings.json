@@ -30,5 +30,6 @@
     "gopls-lsp@claude-plugins-official": true
   },
   "alwaysThinkingEnabled": true,
-  "theme": "dark-ansi"
+  "theme": "dark-ansi",
+  "tui": "default"
 }
